@@ -276,4 +276,4 @@ pytest
 
 - [`docs/DESIGN_PRINCIPLES.md`](docs/DESIGN_PRINCIPLES.md) - detailed engineering decisions and failure handling
 - [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) - why the project was built and what it demonstrates
-- [`docs/INTERVIEW_FAQ.md`](docs/INTERVIEW_FAQ.md) - interview-oriented architecture and trade-off questions
+- [`docs/PROJECT_FAQ.md`](docs/PROJECT_FAQ.md) - interview-oriented architecture and trade-off questions

@@ -164,4 +164,4 @@ Before production use, it would additionally require:
 ## Further Reading
 
 - [`DESIGN_PRINCIPLES.md`](DESIGN_PRINCIPLES.md) explains the detailed architecture and trade-offs.
-- [`INTERVIEW_FAQ.md`](INTERVIEW_FAQ.md) prepares for implementation and system-design interview questions.
+- [`PROJECT_FAQ.md`](PROJECT_FAQ.md) prepares for implementation and system-design interview questions.
