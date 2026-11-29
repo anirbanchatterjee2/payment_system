@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from fastapi import Depends, Header, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from payments.application.container import AppContainer, get_container
 from payments.config import Settings, get_settings
@@ -23,6 +24,8 @@ from payments.infrastructure.security.api_keys import key_prefix_of, verify_key
 from payments.logging import get_logger
 
 logger = get_logger(__name__)
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @dataclass(slots=True)
@@ -78,17 +81,17 @@ async def authenticate(
     request: Request,
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
-    authorization: str | None = Header(default=None),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> AuthContext:
     settings = container.settings
-    if not authorization or not authorization.lower().startswith("bearer "):
+    if credentials is None:
         metrics.AUTH_FAILURES.labels(reason="missing_credentials").inc()
         raise AuthenticationError(
             "expected 'Authorization: Bearer <api_key>'",
             code="missing_credentials",
         )
 
-    raw_key = authorization.split(" ", 1)[1].strip()
+    raw_key = credentials.credentials.strip()
     candidates = await uow.api_keys.get_by_prefix(key_prefix_of(raw_key))
     api_key = verify_key(raw_key, candidates, settings)
     if api_key is None:

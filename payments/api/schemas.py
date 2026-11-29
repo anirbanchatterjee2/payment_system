@@ -42,7 +42,24 @@ class RiskContextIn(BaseModel):
 class CreatePaymentIn(BaseModel):
     """``POST /v1/payments``."""
 
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(
+        extra="ignore",
+        json_schema_extra={
+            "example": {
+                "amount": "10.50",
+                "currency": "USD",
+                "customer_id": "cus_demo",
+                "payment_method": {
+                    "type": "card",
+                    "token": "tok_visa",
+                    "brand": "visa",
+                    "last4": "4242",
+                },
+                "description": "Demo payment",
+                "metadata": {"order_id": "order_demo_001"},
+            }
+        },
+    )
 
     amount: str = Field(description='Decimal string in major units, e.g. "10.50"')
     currency: str = Field(min_length=3, max_length=3, description="ISO 4217 code")

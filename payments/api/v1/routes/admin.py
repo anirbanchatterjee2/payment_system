@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from payments.api.deps import AuthContext, get_container_dep, get_uow, rate_limit
 from payments.api.schemas import (
@@ -112,6 +112,11 @@ async def get_reconciliation(
 async def run_settlement(
     request: Request,
     payload: SettleIn,
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description="Required. Use a unique value for each settlement operation.",
+    ),
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
     auth: AuthContext = Depends(rate_limit),
@@ -119,7 +124,7 @@ async def run_settlement(
     auth.require("admin")
     body = payload.model_dump(mode="json")
     key = container.idempotency.validate_key(
-        request.headers.get("Idempotency-Key"), required=True
+        idempotency_key, required=True
     )
 
     async def operation() -> tuple[int, dict[str, Any]]:

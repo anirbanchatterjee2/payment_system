@@ -91,6 +91,18 @@ Default local endpoints:
 
 All v1 application routes are served below `/v1`.
 
+## Demo the API in Swagger
+
+1. Start the mock PSP, API, and worker using the commands above.
+2. Open [`http://localhost:8000/docs`](http://localhost:8000/docs).
+3. In the API terminal logs, copy the one-time development API key printed when a fresh database is initialized.
+4. Select **Authorize**, paste the key into the HTTP Bearer field, and authorize. Swagger adds the authorization scheme for you.
+5. Expand **Payments → POST /v1/payments**, select **Try it out**, and use the prefilled `tok_visa` example. Enter a unique `Idempotency-Key` value when prompted.
+6. Execute the request. The worker sends it to the mock PSP; use `GET /v1/payments/{payment_id}` to inspect the result, or add `?wait=true` to the create request to wait briefly for processing.
+7. Try `tok_decline`, `tok_threeds`, or `tok_flaky` to demonstrate other provider outcomes. Check **Ledger → GET /v1/ledger/verify** to verify accounting invariants.
+
+The development API key is a local demo credential. Do not use it outside development.
+
 ## Development API Key
 
 For a fresh SQLite database, the API boot logs a development API key in the format:

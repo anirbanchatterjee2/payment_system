@@ -13,7 +13,7 @@ import json
 import time
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from payments.api.deps import AuthContext, get_container_dep, get_uow, rate_limit
 from payments.api.schemas import (
@@ -67,9 +67,10 @@ async def _idempotent(
     scope: IdempotencyScope,
     body: Any,
     operation: Any,
+    idempotency_key: str | None,
 ) -> Response:
     key = container.idempotency.validate_key(
-        request.headers.get("Idempotency-Key"), required=True
+        idempotency_key, required=True
     )
     result = await container.idempotency.execute(
         uow,
@@ -156,6 +157,12 @@ def _list_params(
 async def create_payment(
     request: Request,
     payload: CreatePaymentIn,
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description="Required. Use a unique value for each logical payment request.",
+    ),
+    wait: bool = Query(default=False, description="Wait up to five seconds for processing."),
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
     auth: AuthContext = Depends(rate_limit),
@@ -183,7 +190,7 @@ async def create_payment(
         description=payload.description,
         statement_descriptor=payload.statement_descriptor,
         metadata=dict(payload.metadata or {}),
-        idempotency_key=request.headers.get("Idempotency-Key"),
+        idempotency_key=idempotency_key,
         risk_context=RiskContext(
             ip_address=payload.risk_context.ip_address,
             email=payload.risk_context.email,
@@ -199,7 +206,7 @@ async def create_payment(
 
     return await _idempotent(
         request, uow, container, auth, IdempotencyScope.PAYMENT_CREATE,
-        payload.model_dump(mode="json"), operation,
+        payload.model_dump(mode="json"), operation, idempotency_key,
     )
 
 
@@ -250,6 +257,11 @@ async def capture_payment(
     payment_id: str,
     request: Request,
     payload: CapturePaymentIn | None = None,
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description="Required. Use a unique value for each logical payment request.",
+    ),
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
     auth: AuthContext = Depends(rate_limit),
@@ -263,13 +275,14 @@ async def capture_payment(
                 payment_id=payment_id,
                 merchant_id=auth.merchant_id,
                 amount=body.get("amount"),
-                idempotency_key=request.headers.get("Idempotency-Key"),
+                idempotency_key=idempotency_key,
             )
         )
         return status, payment_to_dict(payment)
 
     return await _idempotent(
-        request, uow, container, auth, IdempotencyScope.PAYMENT_CAPTURE, body, operation
+        request, uow, container, auth, IdempotencyScope.PAYMENT_CAPTURE, body, operation,
+        idempotency_key,
     )
 
 
@@ -282,6 +295,11 @@ async def cancel_payment(
     payment_id: str,
     request: Request,
     payload: CancelPaymentIn | None = None,
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description="Required. Use a unique value for each logical payment request.",
+    ),
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
     auth: AuthContext = Depends(rate_limit),
@@ -294,14 +312,15 @@ async def cancel_payment(
             CancelPaymentCommand(
                 payment_id=payment_id,
                 merchant_id=auth.merchant_id,
-                idempotency_key=request.headers.get("Idempotency-Key"),
+                idempotency_key=idempotency_key,
                 reason=body.get("reason"),
             )
         )
         return status, payment_to_dict(payment)
 
     return await _idempotent(
-        request, uow, container, auth, IdempotencyScope.PAYMENT_CANCEL, body, operation
+        request, uow, container, auth, IdempotencyScope.PAYMENT_CANCEL, body, operation,
+        idempotency_key,
     )
 
 
@@ -319,6 +338,11 @@ async def create_refund(
     payment_id: str,
     request: Request,
     payload: CreateRefundIn | None = None,
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description="Required. Use a unique value for each logical payment request.",
+    ),
     uow: UnitOfWork = Depends(get_uow),
     container: AppContainer = Depends(get_container_dep),
     auth: AuthContext = Depends(rate_limit),
@@ -334,14 +358,15 @@ async def create_refund(
                 amount=body.get("amount"),
                 currency=body.get("currency"),
                 reason=body.get("reason"),
-                idempotency_key=request.headers.get("Idempotency-Key"),
+                idempotency_key=idempotency_key,
                 created_by=auth.api_key.id,
             )
         )
         return status, refund_to_dict(refund)
 
     return await _idempotent(
-        request, uow, container, auth, IdempotencyScope.REFUND_CREATE, body, operation
+        request, uow, container, auth, IdempotencyScope.REFUND_CREATE, body, operation,
+        idempotency_key,
     )
 
 
