@@ -1,0 +1,48 @@
+PYTHONDONTWRITEBYTECODE=1
+PYTHONUNBUFFERED=1
+PYTHONPYCACHEPREFIX=/tmp/pycache
+
+# Build artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+wheels/
+.cache/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local state / secrets
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.db
+data/
+logs/
+
+# Editor noise
+.idea/
+.vscode/
+.DS_Store
+
+# Version control / CI
+.git/
+.github/
+
+# Docs / scratch
+docs/
+*.md
+!README.md
+
+# Tests are not needed in the runtime image
+tests/
+scripts/
