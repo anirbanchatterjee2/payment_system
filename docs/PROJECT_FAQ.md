@@ -1,4 +1,4 @@
-# Interview FAQ
+# Project FAQ
 
 This FAQ describes the payment orchestration platform, the engineering decisions behind it, and questions likely to arise in a system-design or backend interview.
 
